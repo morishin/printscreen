@@ -6,15 +6,16 @@ struct AnnotationCanvas: NSViewRepresentable {
 
     func makeNSView(context: Context) -> AnnotationCanvasView {
         let view = AnnotationCanvasView(model: model)
-        model.canvasNeedsDisplay = { [weak view] in view?.needsDisplay = true }
+        model.canvasNeedsDisplay = { [weak view] in view?.refresh() }
         model.finishTextEditing = { [weak view] in view?.commitText() }
+        model.colorDidChange = { [weak view] in view?.setEditingTextColor($0) }
         return view
     }
 
     func updateNSView(_ nsView: AnnotationCanvasView, context: Context) {
         _ = model.tool
         nsView.window?.invalidateCursorRects(for: nsView)
-        nsView.needsDisplay = true
+        nsView.refresh()
     }
 }
 
@@ -30,10 +31,35 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
     /// 編集中のテキスト注釈（既存のものを編集しているとき）
     private var editingTextID: UUID?
     private var editingTextOrigin: CGPoint = .zero
+    /// 入力中の文字に縁取りをつけるか。確定したときに反映する。
+    private var editingTextOutlined = true
+    /// 文字の縁取りを切り替えるボタン。入力中もフォーカスを奪わないようにサブビューにする。
+    private let outlineButton = TextOutlineButton()
+    /// 選択中の文字の四隅に出す、大きさを変えるハンドル。
+    private var resizeHandles: [ResizeHandle] = []
+    /// 大きさを変え始めたときの文字
+    private var resizingOriginal: Annotation?
+    private var didCheckpointForResize = false
 
     init(model: EditorModel) {
         self.model = model
         super.init(frame: .zero)
+        outlineButton.isHidden = true
+        outlineButton.onToggle = { [weak self] in self?.toggleTextOutline() }
+        addSubview(outlineButton)
+        for corner in ResizeHandle.Corner.allCases {
+            let handle = ResizeHandle(corner: corner)
+            handle.isHidden = true
+            handle.onDrag = { [weak self] phase, event in self?.resizeText(from: corner, phase: phase, event: event) }
+            addSubview(handle)
+            resizeHandles.append(handle)
+        }
+    }
+
+    func refresh() {
+        needsDisplay = true
+        updateOverlays()
+        updateHoverCursorAtMouse()
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -109,16 +135,64 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         }
         ctx.restoreGState()
 
+        drawEditingText()
+
         // 選択枠
         if let viewRect = selectionViewRect {
             ctx.saveGState()
-            ctx.setStrokeColor(NSColor.controlAccentColor.cgColor)
+            ctx.setStrokeColor(overlayColor.cgColor)
             ctx.setLineWidth(1.5)
             ctx.setLineDash(phase: 0, lengths: [5, 3])
             ctx.stroke(viewRect)
             ctx.restoreGState()
         }
-        drawTextOutlineButton()
+    }
+
+    /// 入力中の文字の縁取りと点線の枠。文字そのものは入力欄が描く。
+    private func drawEditingText() {
+        guard let field = textField else { return }
+        if let editor = field.currentEditor() as? NSTextView, let container = editor.textContainer {
+            // 入力欄の文字と重なるように、入力欄の中で文字が始まる位置に描く
+            let start = CGPoint(x: editor.textContainerOrigin.x + container.lineFragmentPadding,
+                                y: editor.textContainerOrigin.y)
+            let origin = convert(start, from: editor)
+            if editor.string.isEmpty {
+                placeholder.draw(at: origin)
+            }
+        }
+        if editingTextOutlined, let editor = field.currentEditor() as? NSTextView,
+           let container = editor.textContainer {
+            let start = CGPoint(x: editor.textContainerOrigin.x + container.lineFragmentPadding,
+                                y: editor.textContainerOrigin.y)
+            let origin = convert(start, from: editor)
+            let attributes = Annotation.textOutlineAttributes(fontSize: textFontSize * viewScale,
+                                                              color: editingTextColor)
+            NSAttributedString(string: editor.string, attributes: attributes).draw(at: origin)
+        }
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        ctx.saveGState()
+        ctx.setStrokeColor(overlayColor.cgColor)
+        ctx.setLineWidth(1.5)
+        ctx.setLineDash(phase: 0, lengths: [5, 3])
+        ctx.stroke(editingTextRect.insetBy(dx: -5, dy: -5))
+        ctx.restoreGState()
+    }
+
+    /// 選択枠、ハンドル、縁取りボタンの色。選択中か入力中のものの色にする。
+    private var overlayColor: NSColor {
+        if textField != nil { return editingTextColor }
+        return selectedAnnotation?.color ?? .controlAccentColor
+    }
+
+    /// 入力中の文字の色を変える。入力欄の設定を変えると入力が終わることがあるので、入力欄の中の文字だけを変える。
+    func setEditingTextColor(_ color: NSColor) {
+        guard textField != nil else { return }
+        editingTextColor = color
+        if let editor = textField?.currentEditor() as? NSTextView {
+            editor.textColor = color
+            editor.typingAttributes[.foregroundColor] = color
+        }
+        refresh()
     }
 
     private var selectedAnnotation: Annotation? {
@@ -134,42 +208,141 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
             .insetBy(dx: -5, dy: -5)
     }
 
-    /// 選択中の文字の上に出す、縁取り切り替えボタンの位置。上に余裕がなければ下に出す。
+    /// 縁取り切り替えボタンの位置。選択中か入力中の文字の上に出し、上に余裕がなければ下に出す。
     private var textOutlineButtonRect: CGRect? {
-        guard let a = selectedAnnotation, case .text = a.shape, let frame = selectionViewRect else { return nil }
+        let frame: CGRect
+        if textField != nil {
+            frame = editingTextRect.insetBy(dx: -5, dy: -5)
+        } else if let a = selectedAnnotation, case .text = a.shape, let rect = selectionViewRect {
+            frame = rect
+        } else {
+            return nil
+        }
         let size: CGFloat = 24
         let y = frame.minY - size - 6 >= bounds.minY + 2 ? frame.minY - size - 6 : frame.maxY + 6
         return CGRect(x: frame.midX - size / 2, y: y, width: size, height: size)
     }
 
-    private func drawTextOutlineButton() {
-        guard let rect = textOutlineButtonRect, let a = selectedAnnotation else { return }
-        let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1))
-        (a.textOutlined ? NSColor.controlAccentColor : NSColor.white).setFill()
-        circle.fill()
-        NSColor.controlAccentColor.setStroke()
-        circle.lineWidth = 1.5
-        circle.stroke()
-        let label = NSAttributedString(string: "a", attributes: [
-            .font: NSFont.systemFont(ofSize: 15, weight: .bold),
-            .foregroundColor: a.textOutlined ? NSColor.white : NSColor.controlAccentColor,
-        ])
-        let size = label.size()
-        label.draw(at: CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2 - 1))
+    private func updateOverlays() {
+        updateResizeHandles()
+        guard let rect = textOutlineButtonRect else {
+            outlineButton.isHidden = true
+            return
+        }
+        outlineButton.frame = rect
+        outlineButton.color = overlayColor
+        outlineButton.isOn = textField != nil ? editingTextOutlined : (selectedAnnotation?.textOutlined ?? true)
+        outlineButton.isHidden = false
     }
 
-    override func resetCursorRects() {
-        let cursor: NSCursor = switch model.tool {
+    private func updateResizeHandles() {
+        guard textField == nil, let a = selectedAnnotation, case .text = a.shape, let frame = selectionViewRect else {
+            resizeHandles.forEach { $0.isHidden = true }
+            return
+        }
+        let size: CGFloat = 10
+        for handle in resizeHandles {
+            let x = handle.corner.isRight ? frame.maxX : frame.minX
+            let y = handle.corner.isBottom ? frame.maxY : frame.minY
+            handle.frame = CGRect(x: x - size / 2, y: y - size / 2, width: size, height: size)
+            handle.color = overlayColor
+            handle.isHidden = false
+        }
+    }
+
+    /// 四隅のハンドルのドラッグで文字の大きさを無段階に変える。反対側の角は動かさない。
+    private func resizeText(from corner: ResizeHandle.Corner, phase: ResizeHandle.Phase, event: NSEvent) {
+        switch phase {
+        case .began:
+            resizingOriginal = selectedAnnotation
+            didCheckpointForResize = false
+        case .ended:
+            resizingOriginal = nil
+        case .changed:
+            guard let original = resizingOriginal,
+                  case .text(_, let string, let fontSize) = original.shape else { return }
+            let b = original.bounds.standardized
+            guard b.width > 0, b.height > 0 else { return }
+            let anchor = CGPoint(x: corner.isRight ? b.minX : b.maxX, y: corner.isBottom ? b.minY : b.maxY)
+            let dragged = CGPoint(x: corner.isRight ? b.maxX : b.minX, y: corner.isBottom ? b.maxY : b.minY)
+            // ドラッグした点を対角線に投影して倍率を出す
+            let p = toImage(convert(event.locationInWindow, from: nil))
+            let d = CGPoint(x: dragged.x - anchor.x, y: dragged.y - anchor.y)
+            let scale = ((p.x - anchor.x) * d.x + (p.y - anchor.y) * d.y) / (d.x * d.x + d.y * d.y)
+            let newFontSize = max(fontSize * scale, 8 * model.pixelScale)
+            var resized = original
+            resized.shape = .text(origin: .zero, string: string, fontSize: newFontSize)
+            let size = resized.bounds.size
+            let origin = CGPoint(x: corner.isRight ? anchor.x : anchor.x - size.width,
+                                 y: corner.isBottom ? anchor.y : anchor.y - size.height)
+            if !didCheckpointForResize {
+                model.checkpoint()
+                didCheckpointForResize = true
+            }
+            model.update(original.id) { $0.shape = .text(origin: origin, string: string, fontSize: newFontSize) }
+        }
+    }
+
+    private func toggleTextOutline() {
+        if textField != nil {
+            editingTextOutlined.toggle()
+            model.textOutlined = editingTextOutlined
+            repositionTextField()
+            needsDisplay = true
+        } else {
+            model.toggleSelectedTextOutline()
+        }
+    }
+
+    private var toolCursor: NSCursor {
+        switch model.tool {
         case .select: .arrow
         case .text: .iBeam
         default: .crosshair
         }
-        addCursorRect(imageRect, cursor: cursor)
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(imageRect, cursor: toolCursor)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect],
+                                       owner: self))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        updateHoverCursor(at: convert(event.locationInWindow, from: nil))
+    }
+
+    /// ドラッグで動かせるものの上では移動のカーソルにする。
+    private func updateHoverCursor(at viewPoint: CGPoint) {
+        // 入力欄やハンドルなど、上に重なったビューのカーソルはそのままにする
+        guard let superview, hitTest(convert(viewPoint, to: superview)) === self,
+              imageRect.contains(viewPoint), moveOrigin == nil, dragStart == nil else { return }
+        (isDraggable(at: toImage(viewPoint)) ? NSCursor.openHand : toolCursor).set()
+    }
+
+    private func isDraggable(at p: CGPoint) -> Bool {
+        guard let hit = model.annotation(at: p) else { return false }
+        switch model.tool {
+        case .select: return true
+        case .text: if case .text = hit.shape { return true } else { return false }
+        default: return false
+        }
+    }
+
+    private func updateHoverCursorAtMouse() {
+        guard let window else { return }
+        updateHoverCursor(at: convert(window.mouseLocationOutsideOfEventStream, from: nil))
     }
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         repositionTextField()
+        updateOverlays()
         window?.invalidateCursorRects(for: self)
     }
 
@@ -179,12 +352,6 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         let viewPoint = convert(event.locationInWindow, from: nil)
         let p = toImage(viewPoint)
 
-        if let rect = textOutlineButtonRect, rect.contains(viewPoint) {
-            model.toggleSelectedTextOutline()
-            window?.makeFirstResponder(self)
-            return
-        }
-
         if textField != nil {
             commitText()
             if model.tool == .text { return }
@@ -193,6 +360,7 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         switch model.tool {
         case .select:
             if let hit = model.annotation(at: p) {
+                let wasSelected = model.selectedID == hit.id
                 model.selectedID = hit.id
                 if event.clickCount == 2, case .text = hit.shape {
                     beginEditingText(hit)
@@ -200,14 +368,18 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
                 }
                 moveOrigin = p
                 movingOriginal = hit
+                // 選択中の文字は、ドラッグしなければクリックで編集する
+                if wasSelected, case .text = hit.shape { pendingTextEditID = hit.id }
             } else {
                 model.selectedID = nil
             }
         case .text:
-            // 既存の文字をクリックしたら編集
+            // 既存の文字はドラッグで移動し、ドラッグしなければクリックで編集する
             if let hit = model.annotation(at: p), case .text = hit.shape {
-                beginEditingText(hit)
-                return
+                model.selectedID = hit.id
+                moveOrigin = p
+                movingOriginal = hit
+                pendingTextEditID = hit.id
             } else if imageRect.contains(viewPoint) {
                 beginNewText(at: p)
                 return // 下でフォーカスを戻すと入力欄が閉じてしまう
@@ -224,6 +396,12 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
     override func mouseDragged(with event: NSEvent) {
         let p = toImage(convert(event.locationInWindow, from: nil))
         if let moveOrigin, let movingOriginal {
+            if pendingTextEditID != nil {
+                // 少し動いただけならクリックとみなす
+                guard hypot(p.x - moveOrigin.x, p.y - moveOrigin.y) * viewScale >= 3 else { return }
+                pendingTextEditID = nil
+            }
+            NSCursor.closedHand.set()
             if model.selectedID == movingOriginal.id, self.movingOriginal != nil {
                 let moved = movingOriginal.offsetBy(dx: p.x - moveOrigin.x, dy: p.y - moveOrigin.y)
                 if !didCheckpointForMove {
@@ -246,6 +424,8 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
     }
 
     private var didCheckpointForMove = false
+    /// ドラッグせずに離したら編集を始める文字
+    private var pendingTextEditID: UUID?
 
     override func mouseUp(with event: NSEvent) {
         defer {
@@ -254,7 +434,13 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
             moveOrigin = nil
             movingOriginal = nil
             didCheckpointForMove = false
+            pendingTextEditID = nil
             needsDisplay = true
+            updateHoverCursor(at: convert(event.locationInWindow, from: nil))
+        }
+        if let id = pendingTextEditID, let annotation = model.annotations.first(where: { $0.id == id }) {
+            beginEditingText(annotation)
+            return
         }
         guard let draft else { return }
         if isMeaningful(draft) { model.add(draft) }
@@ -266,6 +452,13 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
             model.deleteSelection()
         case 53: // esc
             model.handleEscape()
+        case 36, 76: // return, enter
+            // 選択中の文字を編集する
+            if let a = selectedAnnotation, case .text = a.shape {
+                beginEditingText(a)
+            } else {
+                super.keyDown(with: event)
+            }
         default:
             // 修飾キーなしの 1 文字でツールを切り替える
             if event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
@@ -328,6 +521,7 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
     private func beginNewText(at p: CGPoint) {
         editingTextID = nil
         editingTextOrigin = p
+        editingTextOutlined = model.textOutlined
         showTextField(string: "", fontSize: model.currentFontSize, color: model.color)
     }
 
@@ -335,6 +529,7 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         guard case .text(let origin, let string, let fontSize) = annotation.shape else { return }
         editingTextID = annotation.id
         editingTextOrigin = origin
+        editingTextOutlined = annotation.textOutlined
         showTextField(string: string, fontSize: fontSize, color: annotation.color)
         needsDisplay = true
     }
@@ -351,28 +546,80 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         field.cell?.isScrollable = true
         field.font = NSFont.systemFont(ofSize: fontSize * viewScale, weight: .bold)
         field.textColor = color
+        editingTextColor = color
         field.delegate = self
-        field.placeholderString = String(localized: "Enter text")
         addSubview(field)
         textField = field
         model.isEditingText = true
         textFontSize = fontSize
         repositionTextField()
         window?.makeFirstResponder(field)
+        // 入力欄に入ってから、点線の枠に合わせてボタンを置き直す
+        refresh()
     }
 
     private var textFontSize: CGFloat = 0
+    /// 入力中の文字の色。確定したときに反映する。
+    private var editingTextColor: NSColor = .controlAccentColor
+    private static let placeholderText = String(localized: "Enter text")
+
+    /// 未入力のときに出す案内。入力する文字と同じ色と縁取りにして、背景に埋もれないようにする。
+    /// 入力欄の placeholder を入力中に変えると入力が終わってしまうので、キャンバスに描く。
+    private var placeholder: NSAttributedString {
+        let color = editingTextColor
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: textFontSize * viewScale, weight: .bold),
+            .foregroundColor: color.withAlphaComponent(0.6),
+        ]
+        if editingTextOutlined {
+            attributes[.strokeColor] = (color.isLight ? NSColor.black : NSColor.white).withAlphaComponent(0.6)
+            attributes[.strokeWidth] = -3 // 負の値は塗りと線の両方
+        }
+        return NSAttributedString(string: Self.placeholderText, attributes: attributes)
+    }
+    /// 入力中の文字の範囲（ビュー座標）。点線の枠とボタンをこれに合わせる。
+    /// 入力欄が実際に文字を並べた範囲を使い、表示とずれないようにする。
+    private var editingTextRect: CGRect {
+        guard let field = textField else { return .zero }
+        guard let editor = field.currentEditor() as? NSTextView,
+              let layoutManager = editor.layoutManager, let container = editor.textContainer else {
+            return field.frame
+        }
+        layoutManager.ensureLayout(for: container)
+        var used = layoutManager.usedRect(for: container)
+        used.origin.x += editor.textContainerOrigin.x
+        used.origin.y += editor.textContainerOrigin.y
+        // 未入力のときは「文字を入力」の大きさまで広げる
+        if editor.string.isEmpty {
+            used.origin.x = editor.textContainerOrigin.x + container.lineFragmentPadding
+            used.size = placeholder.size()
+        }
+        return convert(used, from: editor)
+    }
 
     private func repositionTextField() {
         guard let field = textField else { return }
-        field.font = NSFont.systemFont(ofSize: textFontSize * viewScale, weight: .bold)
-        field.sizeToFit()
+        let font = NSFont.systemFont(ofSize: textFontSize * viewScale, weight: .bold)
+        field.font = font
+        // 入力中は stringValue が古いことがあるので、入力欄の中の文字で大きさを測る
+        let editor = field.currentEditor() as? NSTextView
+        let text = editor?.string ?? field.stringValue
+        let measured = NSAttributedString(string: text.isEmpty ? Self.placeholderText : text,
+                                          attributes: [.font: font])
+            .boundingRect(with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude),
+                          options: [.usesLineFragmentOrigin, .usesFontLeading]).size
+        // 次の 1 文字が入る余裕を持たせて、入力欄の中で横にスクロールしないようにする
+        let width = ceil(measured.width) + 4 + font.pointSize
+        let height = ceil(max(measured.height, font.ascender - font.descender + font.leading)) + 2
         let origin = toView(editingTextOrigin)
-        field.frame = CGRect(x: origin.x - 2, y: origin.y, width: max(field.frame.width + 20, 80), height: field.frame.height)
+        field.frame = CGRect(x: origin.x - 2, y: origin.y, width: width, height: height)
+        (editor?.superview as? NSClipView)?.scroll(to: .zero)
+        updateOverlays()
     }
 
     func controlTextDidChange(_ obj: Notification) {
         repositionTextField()
+        needsDisplay = true
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
@@ -411,21 +658,114 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
             } else {
                 let fontSize = textFontSize
                 let origin = editingTextOrigin
+                let outlined = editingTextOutlined
+                let color = editingTextColor
                 model.update(id) {
                     $0.shape = .text(origin: origin, string: string, fontSize: fontSize)
+                    $0.color = color
+                    $0.textOutlined = outlined
                 }
                 model.selectedID = id
             }
         } else if !string.isEmpty {
             let annotation = Annotation(shape: .text(origin: editingTextOrigin, string: string, fontSize: textFontSize),
                                         color: model.color, lineWidth: model.currentLineWidth,
-                                        textOutlined: model.textOutlined)
+                                        textOutlined: editingTextOutlined)
             model.add(annotation)
             // 確定したら選択して、縁取りのボタンを出す
             model.selectedID = annotation.id
         }
         editingTextID = nil
         window?.makeFirstResponder(self)
-        needsDisplay = true
+        refresh()
     }
+}
+
+/// 選択中の文字の角に出す、大きさを変えるハンドル。フォーカスを奪わない。
+private final class ResizeHandle: NSView {
+    enum Corner: CaseIterable {
+        case topLeft, topRight, bottomLeft, bottomRight
+        var isRight: Bool { self == .topRight || self == .bottomRight }
+        var isBottom: Bool { self == .bottomLeft || self == .bottomRight }
+        var cursorPosition: NSCursor.FrameResizePosition {
+            switch self {
+            case .topLeft: .topLeft
+            case .topRight: .topRight
+            case .bottomLeft: .bottomLeft
+            case .bottomRight: .bottomRight
+            }
+        }
+    }
+    enum Phase { case began, changed, ended }
+
+    let corner: Corner
+    var color: NSColor = .controlAccentColor { didSet { needsDisplay = true } }
+    var onDrag: ((Phase, NSEvent) -> Void)?
+
+    init(corner: Corner) {
+        self.corner = corner
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isFlipped: Bool { true }
+    override var acceptsFirstResponder: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) { onDrag?(.began, event) }
+    override func mouseDragged(with event: NSEvent) { onDrag?(.changed, event) }
+    override func mouseUp(with event: NSEvent) { onDrag?(.ended, event) }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .frameResize(position: corner.cursorPosition, directions: .all))
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let path = NSBezierPath(rect: bounds.insetBy(dx: 1, dy: 1))
+        NSColor.white.setFill()
+        path.fill()
+        color.setStroke()
+        path.lineWidth = 1.5
+        path.stroke()
+    }
+}
+
+/// 文字の縁取りを切り替える丸いボタン。押してもフォーカスを奪わないので、入力中の文字は確定しない。
+private final class TextOutlineButton: NSView {
+    var isOn = true { didSet { needsDisplay = true } }
+    var color: NSColor = .controlAccentColor { didSet { needsDisplay = true } }
+    var onToggle: (() -> Void)?
+
+    override var acceptsFirstResponder: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        onToggle?()
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .arrow)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let rect = bounds
+        let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1))
+        // 白などの明るい色でも見えるように、文字と下地の色を選ぶ
+        let contrast: NSColor = color.isLight ? .black : .white
+        (isOn ? color : contrast).setFill()
+        circle.fill()
+        (color.isLight ? NSColor.black : color).setStroke()
+        circle.lineWidth = 1.5
+        circle.stroke()
+        let label = NSAttributedString(string: "a", attributes: [
+            .font: NSFont.systemFont(ofSize: 15, weight: .bold),
+            .foregroundColor: isOn ? contrast : color,
+        ])
+        let size = label.size()
+        // 親と同じく上下を反転した座標で描く
+        label.draw(at: CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2 - 1))
+    }
+
+    override var isFlipped: Bool { true }
 }

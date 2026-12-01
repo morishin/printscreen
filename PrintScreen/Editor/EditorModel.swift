@@ -26,6 +26,7 @@ final class EditorModel {
                 UserDefaults.standard.set(item.hex, forKey: Self.colorKey)
             }
             applyToSelection { $0.color = color }
+            colorDidChange?(color)
         }
     }
     /// 最後に使った線の種類を次のエディタに引き継ぐ。
@@ -66,6 +67,8 @@ final class EditorModel {
     var isEditingText = false
 
     @ObservationIgnored var canvasNeedsDisplay: (() -> Void)?
+    /// 色を変えたとき。入力中の文字にも反映する。
+    @ObservationIgnored var colorDidChange: ((NSColor) -> Void)?
     /// 入力中の文字を確定する。
     @ObservationIgnored var finishTextEditing: (() -> Void)?
     // canUndo / canRedo でボタンの有効状態を更新するので、監視の対象にする
