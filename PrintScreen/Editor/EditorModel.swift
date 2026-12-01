@@ -130,6 +130,30 @@ final class EditorModel {
     var currentCornerRadius: CGFloat { cornerStyle.radius * pixelScale }
     var currentFontSize: CGFloat { (12 + CGFloat(strokeWidth.rawValue) * 3) * pixelScale }
 
+    /// ツールバーの色や太さが効く対象。選択ツールのときは選択中の図形の種類。何も選んでいなければ nil。
+    private var styleTarget: EditorTool? {
+        guard tool == .select else { return tool }
+        guard let id = selectedID, let a = annotations.first(where: { $0.id == id }) else { return nil }
+        return switch a.shape {
+        case .arrow: .arrow
+        case .line: .line
+        case .rect: .rect
+        case .ellipse: .ellipse
+        case .fill: .fill
+        case .mosaic: .mosaic
+        case .pen: .pen
+        case .text: .text
+        }
+    }
+
+    // ツールバーには、今のツールか選択中の図形に効く項目だけを出す
+    var showsColor: Bool { styleTarget != .mosaic }
+    var showsStrokeWidth: Bool {
+        [.arrow, .line, .rect, .ellipse, .pen, .text].contains(styleTarget)
+    }
+    var showsLineStyle: Bool { [.arrow, .line, .rect, .ellipse, .pen].contains(styleTarget) }
+    var showsCornerStyle: Bool { [.rect, .fill].contains(styleTarget) }
+
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
 

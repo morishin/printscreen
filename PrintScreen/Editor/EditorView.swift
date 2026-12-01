@@ -31,41 +31,49 @@ struct EditorView: View {
                     .pickerStyle(.segmented)
                     .labelStyle(.iconOnly)
                 }
-                ToolbarItem {
-                    ColorPaletteButton(selection: $model.color)
-                }
-                ToolbarItem {
-                    Picker("Width", selection: $model.strokeWidth) {
-                        ForEach(StrokeWidth.allCases) { w in
-                            Image(nsImage: LineIcon.width(w))
-                                .accessibilityLabel(w.title)
-                                .tag(w)
-                        }
+                if model.showsColor {
+                    ToolbarItem {
+                        ColorPaletteButton(selection: $model.color)
                     }
-                    .pickerStyle(.segmented)
-                    .help("Line Width / Text Size")
                 }
-                ToolbarItem {
-                    Picker("Line Style", selection: $model.lineStyle) {
-                        ForEach(LineStyle.allCases) { style in
-                            Image(nsImage: LineIcon.style(style))
-                                .accessibilityLabel(style.title)
-                                .tag(style)
+                if model.showsStrokeWidth {
+                    ToolbarItem {
+                        Picker("Width", selection: $model.strokeWidth) {
+                            ForEach(StrokeWidth.allCases) { w in
+                                Image(nsImage: LineIcon.width(w))
+                                    .accessibilityLabel(w.title)
+                                    .tag(w)
+                            }
                         }
+                        .pickerStyle(.segmented)
+                        .help("Line Width / Text Size")
                     }
-                    .pickerStyle(.segmented)
-                    .help("Solid / Dashed")
                 }
-                ToolbarItem {
-                    Picker("Corner Radius", selection: $model.cornerStyle) {
-                        ForEach(CornerStyle.allCases) { style in
-                            Image(nsImage: LineIcon.corner(style))
-                                .accessibilityLabel(style.title)
-                                .tag(style)
+                if model.showsLineStyle {
+                    ToolbarItem {
+                        Picker("Line Style", selection: $model.lineStyle) {
+                            ForEach(LineStyle.allCases) { style in
+                                Image(nsImage: LineIcon.style(style))
+                                    .accessibilityLabel(style.title)
+                                    .tag(style)
+                            }
                         }
+                        .pickerStyle(.segmented)
+                        .help("Solid / Dashed")
                     }
-                    .pickerStyle(.segmented)
-                    .help("Corner Radius")
+                }
+                if model.showsCornerStyle {
+                    ToolbarItem {
+                        Picker("Corner Radius", selection: $model.cornerStyle) {
+                            ForEach(CornerStyle.allCases) { style in
+                                Image(nsImage: LineIcon.corner(style))
+                                    .accessibilityLabel(style.title)
+                                    .tag(style)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .help("Corner Radius")
+                    }
                 }
                 ToolbarItemGroup {
                     Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }
