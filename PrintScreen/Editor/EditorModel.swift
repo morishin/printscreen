@@ -40,6 +40,19 @@ final class EditorModel {
             }
         }
     }
+    /// 最後に使った角の丸みを次のエディタに引き継ぐ。
+    var cornerStyle: CornerStyle = EditorModel.savedCornerStyle {
+        didSet {
+            UserDefaults.standard.set(cornerStyle.rawValue, forKey: Self.cornerStyleKey)
+            let radius = currentCornerRadius
+            applyToSelection { a in
+                switch a.shape {
+                case .rect, .fill: a.cornerRadius = radius
+                default: break
+                }
+            }
+        }
+    }
     /// 次に入力する文字に縁取りをつけるか。最後に切り替えた状態を次のエディタにも引き継ぐ。
     @ObservationIgnored var textOutlined = UserDefaults.standard.object(forKey: EditorModel.textOutlinedKey) as? Bool ?? true {
         didSet { UserDefaults.standard.set(textOutlined, forKey: Self.textOutlinedKey) }
@@ -85,6 +98,7 @@ final class EditorModel {
     private static let colorKey = "editorColor"
     private static let strokeWidthKey = "editorStrokeWidth"
     private static let lineStyleKey = "editorLineStyle"
+    private static let cornerStyleKey = "editorCornerStyle"
     private static let textOutlinedKey = "editorTextOutlined"
 
     private static var savedTool: EditorTool {
@@ -105,10 +119,15 @@ final class EditorModel {
         UserDefaults.standard.string(forKey: lineStyleKey).flatMap(LineStyle.init(rawValue:)) ?? .solid
     }
 
+    private static var savedCornerStyle: CornerStyle {
+        UserDefaults.standard.string(forKey: cornerStyleKey).flatMap(CornerStyle.init(rawValue:)) ?? .small
+    }
+
     var imageSize: CGSize { CGSize(width: image.width, height: image.height) }
 
     func lineWidth(for width: StrokeWidth) -> CGFloat { CGFloat(width.rawValue) * pixelScale }
     var currentLineWidth: CGFloat { lineWidth(for: strokeWidth) }
+    var currentCornerRadius: CGFloat { cornerStyle.radius * pixelScale }
     var currentFontSize: CGFloat { (12 + CGFloat(strokeWidth.rawValue) * 3) * pixelScale }
 
     var canUndo: Bool { !undoStack.isEmpty }

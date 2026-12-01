@@ -73,6 +73,27 @@ enum LineStyle: String, CaseIterable, Identifiable {
     }
 }
 
+/// 四角形の角の丸み。
+enum CornerStyle: String, CaseIterable, Identifiable {
+    case square, small, large
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .square: String(localized: "Square Corners")
+        case .small: String(localized: "Slightly Rounded Corners")
+        case .large: String(localized: "Rounded Corners")
+        }
+    }
+    /// 角の半径（ポイント）
+    var radius: CGFloat {
+        switch self {
+        case .square: 0
+        case .small: 6
+        case .large: 16
+        }
+    }
+}
+
 /// 書き込みに使える色。macOS のシステムカラーをもとに、黒と白を加えたもの。
 struct PaletteColor: Identifiable {
     let name: String
@@ -122,6 +143,8 @@ struct Annotation: Identifiable {
     var color: NSColor
     var lineWidth: CGFloat
     var isDashed = false
+    /// 四角形と塗りつぶしの角の半径（ピクセル）
+    var cornerRadius: CGFloat = 0
     /// 文字に縁取りをつけるか。
     var textOutlined = true
 
@@ -280,15 +303,15 @@ enum AnnotationRenderer {
 
         case .rect(let r):
             let rect = r.standardized
-            let radius = min(annotation.lineWidth * 2, min(rect.width, rect.height) / 2)
-            ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+            ctx.addPath(roundedRectPath(rect, radius: annotation.cornerRadius))
             ctx.strokePath()
 
         case .ellipse(let r):
             ctx.strokeEllipse(in: r.standardized)
 
         case .fill(let r):
-            ctx.fill(r.standardized)
+            ctx.addPath(roundedRectPath(r.standardized, radius: annotation.cornerRadius))
+            ctx.fillPath()
 
         case .mosaic(let r):
             guard let mosaicImage else { return }
@@ -320,6 +343,11 @@ enum AnnotationRenderer {
             NSAttributedString(string: string, attributes: annotation.textAttributes).draw(at: origin)
             NSGraphicsContext.current = previous
         }
+    }
+
+    private static func roundedRectPath(_ rect: CGRect, radius: CGFloat) -> CGPath {
+        let r = min(radius, min(rect.width, rect.height) / 2)
+        return CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
     }
 
     /// モザイク用に、画像全体を「ブロックごとの平均色」で塗ったものを作る。

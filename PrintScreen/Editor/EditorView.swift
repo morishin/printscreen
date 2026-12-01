@@ -12,7 +12,7 @@ struct EditorView: View {
     static let minimumWidth: CGFloat = {
         let label = String(localized: "Save  ⌘S") as NSString
         let width = label.size(withAttributes: [.font: NSFont.systemFont(ofSize: 13, weight: .medium)]).width
-        return ceil(1020 + width)
+        return ceil(1120 + width)
     }()
 
     var body: some View {
@@ -55,6 +55,17 @@ struct EditorView: View {
                     }
                     .pickerStyle(.segmented)
                     .help("Solid / Dashed")
+                }
+                ToolbarItem {
+                    Picker("Corner Radius", selection: $model.cornerStyle) {
+                        ForEach(CornerStyle.allCases) { style in
+                            Image(nsImage: LineIcon.corner(style))
+                                .accessibilityLabel(style.title)
+                                .tag(style)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .help("Corner Radius")
                 }
                 ToolbarItemGroup {
                     Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }
@@ -171,6 +182,30 @@ enum LineIcon {
             if style == .dashed {
                 path.setLineDash([3.5, 5], count: 2, phase: 0)
             }
+            path.stroke()
+        }
+    }
+
+    static func corner(_ style: CornerStyle) -> NSImage {
+        let radius: CGFloat = switch style {
+        case .square: 0
+        case .small: 4
+        case .large: 9
+        }
+        return make(accessibility: style.title) { rect in
+            // 四角形の左上の角
+            let inset = rect.insetBy(dx: 5, dy: 2)
+            let path = NSBezierPath()
+            path.move(to: CGPoint(x: inset.minX, y: inset.minY))
+            path.line(to: CGPoint(x: inset.minX, y: inset.maxY - radius))
+            if radius > 0 {
+                path.appendArc(withCenter: CGPoint(x: inset.minX + radius, y: inset.maxY - radius),
+                               radius: radius, startAngle: 180, endAngle: 90, clockwise: true)
+            }
+            path.line(to: CGPoint(x: inset.maxX, y: inset.maxY))
+            path.lineWidth = 2.5
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
             path.stroke()
         }
     }

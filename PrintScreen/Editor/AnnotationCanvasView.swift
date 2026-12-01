@@ -486,7 +486,7 @@ final class AnnotationCanvasView: NSView, NSTextFieldDelegate {
         case .select, .text: .line(a, b)
         }
         var annotation = Annotation(shape: shape, color: model.color, lineWidth: model.currentLineWidth,
-                                    isDashed: model.lineStyle == .dashed)
+                                    isDashed: model.lineStyle == .dashed, cornerRadius: model.currentCornerRadius)
         if let id { annotation.id = id }
         return annotation
     }
