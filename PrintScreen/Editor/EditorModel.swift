@@ -10,14 +10,28 @@ final class EditorModel {
 
     var annotations: [Annotation] = [] { didSet { canvasNeedsDisplay?() } }
     var selectedID: UUID? { didSet { canvasNeedsDisplay?() } }
-    var tool: EditorTool = .arrow {
-        didSet { if tool != .select { selectedID = nil } }
-    }
-    var color: NSColor = PaletteColor.all[0].color {
-        didSet { applyToSelection { $0.color = color } }
-    }
-    var lineStyle: LineStyle = .solid {
+    /// 最後に使った描画ツールを次のエディタに引き継ぐ。選択ツールは覚えない。
+    var tool: EditorTool = EditorModel.savedTool {
         didSet {
+            if tool != .select {
+                selectedID = nil
+                UserDefaults.standard.set(tool.rawValue, forKey: Self.toolKey)
+            }
+        }
+    }
+    /// 最後に使った色を次のエディタに引き継ぐ。
+    var color: NSColor = EditorModel.savedColor {
+        didSet {
+            if let item = PaletteColor.all.first(where: { $0.color == color }) {
+                UserDefaults.standard.set(item.hex, forKey: Self.colorKey)
+            }
+            applyToSelection { $0.color = color }
+        }
+    }
+    /// 最後に使った線の種類を次のエディタに引き継ぐ。
+    var lineStyle: LineStyle = EditorModel.savedLineStyle {
+        didSet {
+            UserDefaults.standard.set(lineStyle.rawValue, forKey: Self.lineStyleKey)
             let dashed = lineStyle == .dashed
             applyToSelection { a in
                 if case .text = a.shape { return }
@@ -25,10 +39,14 @@ final class EditorModel {
             }
         }
     }
-    /// 次に入力する文字に縁取りをつけるか。最後に切り替えた状態を引き継ぐ。
-    @ObservationIgnored var textOutlined = true
-    var strokeWidth: StrokeWidth = .medium {
+    /// 次に入力する文字に縁取りをつけるか。最後に切り替えた状態を次のエディタにも引き継ぐ。
+    @ObservationIgnored var textOutlined = UserDefaults.standard.object(forKey: EditorModel.textOutlinedKey) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(textOutlined, forKey: Self.textOutlinedKey) }
+    }
+    /// 最後に使った太さを次のエディタに引き継ぐ。
+    var strokeWidth: StrokeWidth = EditorModel.savedStrokeWidth {
         didSet {
+            UserDefaults.standard.set(strokeWidth.rawValue, forKey: Self.strokeWidthKey)
             let width = lineWidth(for: strokeWidth)
             let fontSize = currentFontSize
             applyToSelection { a in
@@ -58,6 +76,30 @@ final class EditorModel {
         self.image = image
         self.pixelScale = pixelScale
         self.mosaicImage = AnnotationRenderer.makeMosaicImage(from: image, blockSize: 7 * pixelScale)
+    }
+
+    private static let toolKey = "editorTool"
+    private static let colorKey = "editorColor"
+    private static let strokeWidthKey = "editorStrokeWidth"
+    private static let lineStyleKey = "editorLineStyle"
+    private static let textOutlinedKey = "editorTextOutlined"
+
+    private static var savedTool: EditorTool {
+        UserDefaults.standard.string(forKey: toolKey).flatMap(EditorTool.init(rawValue:))
+            .flatMap { $0 == .select ? nil : $0 } ?? .arrow
+    }
+
+    private static var savedColor: NSColor {
+        let hex = UserDefaults.standard.object(forKey: colorKey) as? Int
+        return (PaletteColor.all.first { $0.hex == hex } ?? PaletteColor.all[0]).color
+    }
+
+    private static var savedStrokeWidth: StrokeWidth {
+        StrokeWidth(rawValue: UserDefaults.standard.integer(forKey: strokeWidthKey)) ?? .thick
+    }
+
+    private static var savedLineStyle: LineStyle {
+        UserDefaults.standard.string(forKey: lineStyleKey).flatMap(LineStyle.init(rawValue:)) ?? .solid
     }
 
     var imageSize: CGSize { CGSize(width: image.width, height: image.height) }

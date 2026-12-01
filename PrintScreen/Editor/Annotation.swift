@@ -77,10 +77,13 @@ enum LineStyle: String, CaseIterable, Identifiable {
 struct PaletteColor: Identifiable {
     let name: String
     let color: NSColor
+    /// 0xRRGGBB。最後に使った色として保存する。
+    let hex: Int
     var id: String { name }
 
     private init(_ name: String, _ hex: UInt32) {
         self.name = name
+        self.hex = Int(hex)
         color = NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255,
                         green: CGFloat(hex >> 8 & 0xFF) / 255,
                         blue: CGFloat(hex & 0xFF) / 255,
