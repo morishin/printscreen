@@ -91,13 +91,13 @@ struct PaletteColor: Identifiable {
     }
 
     static let all: [PaletteColor] = [
-        PaletteColor(String(localized: "Red"), 0xFF5257),
+        PaletteColor(String(localized: "Pink"), 0xF74F9E),
         PaletteColor(String(localized: "Orange"), 0xF7821B),
         PaletteColor(String(localized: "Yellow"), 0xFFC600),
         PaletteColor(String(localized: "Green"), 0x62BA46),
         PaletteColor(String(localized: "Blue"), 0x007AFF),
         PaletteColor(String(localized: "Purple"), 0xA550A7),
-        PaletteColor(String(localized: "Pink"), 0xF74F9E),
+        PaletteColor(String(localized: "Red"), 0xFF5257),
         PaletteColor(String(localized: "Gray"), 0x8C8C8C),
         PaletteColor(String(localized: "Black"), 0x1D1D1F),
         PaletteColor(String(localized: "White"), 0xFFFFFF),
