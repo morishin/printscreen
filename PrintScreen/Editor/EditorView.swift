@@ -8,11 +8,13 @@ struct EditorView: View {
     var onDiscard: () -> Void
 
     /// ツールバーの項目がオーバーフローメニューに入らない幅。
-    /// 保存ボタンの文字の長さは言語で変わるので、その分を足す。
+    /// コピーと保存のボタンの文字の長さは言語で変わるので、その分を足す。
     static let minimumWidth: CGFloat = {
-        let label = String(localized: "Save  ⌘S") as NSString
-        let width = label.size(withAttributes: [.font: NSFont.systemFont(ofSize: 13, weight: .medium)]).width
-        return ceil(1120 + width)
+        let labels = [String(localized: "Copy  ⌘C"), String(localized: "Save  ⌘S")]
+        let width = labels.reduce(0) { total, label in
+            total + (label as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13, weight: .medium)]).width
+        }
+        return ceil(1104 + width)
     }()
 
     var body: some View {
@@ -95,7 +97,9 @@ struct EditorView: View {
                     .pickerStyle(.menu)
                     .fixedSize()
                     .help("Format")
-                    Button("Copy", systemImage: "doc.on.doc") { onCopy() }
+                    Button { onCopy() } label: {
+                        Text("Copy  ⌘C")
+                    }
                         // 文字の入力中は ⌘C を入力欄に渡す
                         .keyboardShortcut(model.isEditingText ? nil : KeyboardShortcut("c", modifiers: .command))
                         .help("Copy to Clipboard (⌘C)")

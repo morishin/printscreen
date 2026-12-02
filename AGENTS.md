@@ -36,7 +36,7 @@
 
 - `@ObservationIgnored` state does not update SwiftUI. Undo and Redo broke this way, so keep state that drives UI observed.
 - Add every new UI string to `PrintScreen/Localizable.xcstrings` in all languages: English (source), ja, zh-Hans, zh-Hant, ko, es, de, and fr. Use `String(localized:)` in AppKit and plain `String` contexts.
-- The editor's minimum width depends on the localized Save label. Check the toolbar in long languages such as German and French.
+- The editor's minimum width depends on the localized Copy and Save labels. Check the toolbar in long languages such as German and French.
 - To test the permission guide, reset with `tccutil reset ScreenCapture com.morishin.PrintScreen`. macOS's "Quit & Reopen" may open `/Applications/PrintScreen.app` instead of the dev build, because they share a bundle id.
 - To test key equivalents such as `⌘W`, send events with `NSApp.postEvent`. `NSApp.sendEvent` does not exercise them.
 - The About tab loads the bundled `.icns`, because `NSApp.applicationIconImage` can be a placeholder with `.icon` assets.
