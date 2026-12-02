@@ -37,10 +37,7 @@ private struct ScreenCapturePermissionBanner: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button("Open System Settings") {
-                            CGRequestScreenCaptureAccess()
-                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
-                        }
+                        Button("Show Instructions") { ScreenCapturePermissionGuide.shared.show() }
                         .controlSize(.small)
                     }
                     Spacer(minLength: 0)

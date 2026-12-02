@@ -87,6 +87,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             window.title = String(localized: "PrintScreen Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
+            // SwiftUI の大きさが決まる前に中央に置くと、位置がずれる
+            if let view = window.contentViewController?.view { window.setContentSize(view.fittingSize) }
             window.center()
             settingsWindow = window
         }

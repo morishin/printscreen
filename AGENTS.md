@@ -19,7 +19,7 @@
 - `PrintScreen/Editor/` — Annotation model, canvas, toolbar, editor window
 - `PrintScreen/Recording/` — Screen recording, click ripples, pressed keys
 - `PrintScreen/Output/` — Image encoding, file naming, ffmpeg conversion, toast
-- `PrintScreen/Settings/` — Settings tabs, hotkeys, update check, About
+- `PrintScreen/Settings/` — Settings tabs, hotkeys, update check, About, the screen recording permission guide
 - `public/` — Website
 - `tools/` — Scripts to retake website and README media, see `tools/README.md`
 - `PrintScreenTests/`, `PrintScreenUITests/` — Still the Xcode templates, so there is no real automated test coverage. Verify capture and editor behavior in the running app.
@@ -37,6 +37,7 @@
 - `@ObservationIgnored` state does not update SwiftUI. Undo and Redo broke this way, so keep state that drives UI observed.
 - Add every new UI string to `PrintScreen/Localizable.xcstrings` in all languages: English (source), ja, zh-Hans, zh-Hant, ko, es, de, and fr. Use `String(localized:)` in AppKit and plain `String` contexts.
 - The editor's minimum width depends on the localized Save label. Check the toolbar in long languages such as German and French.
+- To test the permission guide, reset with `tccutil reset ScreenCapture com.morishin.PrintScreen`. macOS's "Quit & Reopen" may open `/Applications/PrintScreen.app` instead of the dev build, because they share a bundle id.
 - To test key equivalents such as `⌘W`, send events with `NSApp.postEvent`. `NSApp.sendEvent` does not exercise them.
 - The About tab loads the bundled `.icns`, because `NSApp.applicationIconImage` can be a placeholder with `.icon` assets.
 

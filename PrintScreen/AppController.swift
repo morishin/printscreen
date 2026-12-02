@@ -22,6 +22,9 @@ final class AppController {
         HotkeyManager.shared.handler = { [weak self] action in self?.perform(action) }
         HotkeyManager.shared.escapeHandler = { [weak self] in self?.cancelRecording() }
         HotkeyManager.shared.start()
+        if ensureScreenCapturePermission() {
+            ScreenCapturePermissionGuide.shared.finishSetupIfNeeded()
+        }
     }
 
     func perform(_ action: HotkeyAction) {
@@ -181,16 +184,7 @@ final class AppController {
 
     private func ensureScreenCapturePermission() -> Bool {
         if CGPreflightScreenCaptureAccess() { return true }
-        CGRequestScreenCaptureAccess()
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Screen Recording Permission Required")
-        alert.informativeText = String(localized: "Allow PrintScreen in System Settings › Privacy & Security › Screen & System Audio Recording. You may need to restart the app afterward.")
-        alert.addButton(withTitle: String(localized: "Open System Settings"))
-        alert.addButton(withTitle: String(localized: "Close"))
-        NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
-        }
+        ScreenCapturePermissionGuide.shared.show()
         return false
     }
 
