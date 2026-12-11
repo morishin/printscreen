@@ -6366,6 +6366,144 @@
     },
     "morishin": {
       "shouldTranslate": false
+    },
+    "Pressed keys can't be shown because Secure Input is on": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュアインプットが有効なため、押したキーを表示できません"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gedrückten Tasten können nicht angezeigt werden, weil „Sichere Eingabe“ aktiv ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden mostrar las teclas porque la entrada segura está activada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'afficher les touches : la saisie sécurisée est activée"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 입력이 켜져 있어 누른 키를 표시할 수 없습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全输入已开启，无法显示按下的按键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全輸入已開啟，無法顯示按下的按鍵"
+          }
+        }
+      }
+    },
+    "%@ is using Secure Input. Close its password field or quit it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がセキュアインプットを有効にしています。パスワードなどの入力を終えるか、そのアプリを終了してください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verwendet die sichere Eingabe. Schließe das Passwortfeld oder beende die App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está usando la entrada segura. Cierra su campo de contraseña o sal de la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ utilise la saisie sécurisée. Fermez son champ de mot de passe ou quittez l'app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 앱이 보안 입력을 사용 중입니다. 암호 입력란을 닫거나 앱을 종료하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在使用安全输入。请关闭其密码输入框或退出该 App。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在使用安全輸入。請關閉其密碼輸入欄或結束該 App。"
+          }
+        }
+      }
+    },
+    "Lock the screen and unlock it, or log out and back in.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面をロックして解除するか、ログアウトして入り直してください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperre den Bildschirm und entsperre ihn wieder, oder melde dich ab und wieder an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquea y desbloquea la pantalla, o cierra sesión y vuelve a iniciarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillez puis déverrouillez l'écran, ou fermez et rouvrez la session."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면을 잠갔다가 해제하거나, 로그아웃한 뒤 다시 로그인하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请锁定屏幕后再解锁，或注销后重新登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請鎖定螢幕後再解鎖，或登出後重新登入。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

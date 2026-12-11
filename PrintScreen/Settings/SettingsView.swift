@@ -45,6 +45,8 @@ private struct ScreenCapturePermissionBanner: View {
                 .padding(12)
                 .background(.yellow.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
                 .padding([.horizontal, .top], 12)
+                // タブバーがバナーに食い込まないように、下にも余白を取る
+                .padding(.bottom, 12)
             }
         }
         .onAppear { granted = CGPreflightScreenCaptureAccess() }
@@ -178,7 +180,7 @@ private struct ImageSettingsView: View {
 private struct VideoSettingsView: View {
     @Bindable private var settings = AppSettings.shared
     @State private var ffmpegAvailable = FFmpeg.executableURL != nil
-    @State private var accessibilityTrusted = AXIsProcessTrusted()
+    @State private var accessibilityTrusted = KeystrokeMonitor.isTrusted
 
     /// ffmpeg が無いときは WebM を選べないようにし、表示は実際に使う形式（MP4）にする。
     private var videoFormatBinding: Binding<VideoFormat> {
@@ -229,6 +231,11 @@ private struct VideoSettingsView: View {
             Section("Overlays") {
                 Toggle("Show Mouse Clicks", isOn: $settings.showClicks)
                 Toggle("Show Pressed Keys", isOn: $settings.showKeystrokes)
+                    .onChange(of: settings.showKeystrokes) { _, on in
+                        if on && !KeystrokeMonitor.isTrusted {
+                            KeystrokeMonitor.requestAccessibilityPermission()
+                        }
+                    }
                 if settings.showKeystrokes && !accessibilityTrusted {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Showing keys requires Accessibility permission.")
@@ -238,7 +245,7 @@ private struct VideoSettingsView: View {
                             Button("Open System Settings") {
                                 KeystrokeMonitor.requestAccessibilityPermission()
                             }
-                            Button("Check Again") { accessibilityTrusted = AXIsProcessTrusted() }
+                            Button("Check Again") { accessibilityTrusted = KeystrokeMonitor.isTrusted }
                         }
                         .controlSize(.small)
                     }
@@ -248,7 +255,7 @@ private struct VideoSettingsView: View {
         .formStyle(.grouped)
         .onAppear {
             ffmpegAvailable = FFmpeg.executableURL != nil
-            accessibilityTrusted = AXIsProcessTrusted()
+            accessibilityTrusted = KeystrokeMonitor.isTrusted
         }
     }
 }

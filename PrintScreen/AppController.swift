@@ -25,6 +25,10 @@ final class AppController {
         if ensureScreenCapturePermission() {
             ScreenCapturePermissionGuide.shared.finishSetupIfNeeded()
         }
+        // キー表示がオンなのに許可がないと、録画中に何も出ない。起動時に許可を促す
+        if AppSettings.shared.showKeystrokes && !KeystrokeMonitor.isTrusted {
+            KeystrokeMonitor.requestAccessibilityPermission()
+        }
     }
 
     func perform(_ action: HotkeyAction) {

@@ -15,6 +15,28 @@ enum KeystrokeMonitor {
         }
     }
 
+    /// セキュアインプットが有効だと、ほかのアプリのキーは届かない。使っているアプリ（分かれば）を返す。
+    static func secureInputStatus() -> (enabled: Bool, holder: NSRunningApplication?) {
+        guard IsSecureEventInputEnabled() else { return (false, nil) }
+        let dict = CGSessionCopyCurrentDictionary() as? [String: Any]
+        let pid = (dict?["kCGSSessionSecureInputPID"] as? NSNumber)?.int32Value
+        let app = pid.flatMap { NSRunningApplication(processIdentifier: $0) }
+        return (true, app)
+    }
+
+    /// キーを表示できないことを、解決方法つきで知らせる。
+    static func warnIfSecureInputEnabled() {
+        let status = secureInputStatus()
+        guard status.enabled else { return }
+        let detail: String
+        if let app = status.holder, app.bundleIdentifier != "com.apple.loginwindow", let name = app.localizedName {
+            detail = String(localized: "\(name) is using Secure Input. Close its password field or quit it.")
+        } else {
+            detail = String(localized: "Lock the screen and unlock it, or log out and back in.")
+        }
+        Toast.show(String(localized: "Pressed keys can't be shown because Secure Input is on"), detail: detail, isWarning: true, duration: 10)
+    }
+
     /// キーイベントを表示用の文字列にする。
     static func describe(_ event: NSEvent) -> (text: String, isCombo: Bool) {
         let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])

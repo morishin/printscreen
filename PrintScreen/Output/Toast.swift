@@ -8,8 +8,9 @@ enum Toast {
     private static var hideWork: DispatchWorkItem?
     private static var content: ToastContent?
 
-    static func show(_ message: String, detail: String? = nil, fileURL: URL? = nil, duration: TimeInterval = 4) {
-        present(ToastContent(message: message, detail: detail, fileURL: fileURL, activity: nil))
+    /// isWarning のときは警告アイコンを出し、detail を折り返して全文を見せる。
+    static func show(_ message: String, detail: String? = nil, fileURL: URL? = nil, isWarning: Bool = false, duration: TimeInterval = 4) {
+        present(ToastContent(message: message, detail: detail, fileURL: fileURL, activity: nil, isWarning: isWarning))
         let work = DispatchWorkItem { hide() }
         hideWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
@@ -26,6 +27,11 @@ enum Toast {
     /// 処理中のトーストの進み具合（0〜1）を更新する。
     static func setProgress(_ progress: Double) {
         content?.activity?.progress = min(max(progress, 0), 1)
+    }
+
+    /// 警告のトーストだけを消す。処理中や保存完了のトーストは残す。
+    static func hideWarning() {
+        if content?.isWarning == true { hide() }
     }
 
     static func hide() {
@@ -88,8 +94,10 @@ private final class ToastContent {
     let detail: String?
     let fileURL: URL?
     let activity: Activity?
+    let isWarning: Bool
 
-    init(message: String, detail: String?, fileURL: URL?, activity: Activity?) {
+    init(message: String, detail: String?, fileURL: URL?, activity: Activity?, isWarning: Bool = false) {
+        self.isWarning = isWarning
         self.message = message
         self.detail = detail
         self.fileURL = fileURL
@@ -108,9 +116,9 @@ private struct ToastView: View {
                     .controlSize(.small)
                     .frame(width: 22, height: 22)
             } else {
-                Image(systemName: "checkmark.circle.fill")
+                Image(systemName: content.isWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(content.isWarning ? .orange : .green)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(content.message).font(.headline)
@@ -118,8 +126,9 @@ private struct ToastView: View {
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(content.isWarning ? nil : 1)
                         .truncationMode(.middle)
+                        .fixedSize(horizontal: false, vertical: content.isWarning)
                 }
                 if let progress = content.activity?.progress {
                     ProgressView(value: progress)

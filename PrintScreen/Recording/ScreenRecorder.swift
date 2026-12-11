@@ -38,7 +38,10 @@ final class ScreenRecorder: NSObject, SCRecordingOutputDelegate, SCStreamDelegat
                 let overlay = KeystrokeOverlay(recordingRect: selection.rect)
                 overlay.start()
                 keystrokeOverlay = overlay
+                KeystrokeMonitor.warnIfSecureInputEnabled()
             } else {
+                recorderLog.error("Accessibility is not trusted; keystroke overlay disabled")
+                Toast.show(String(localized: "Showing keys requires Accessibility permission."), isWarning: true, duration: 6)
                 KeystrokeMonitor.requestAccessibilityPermission()
             }
         }
@@ -169,6 +172,7 @@ final class ScreenRecorder: NSObject, SCRecordingOutputDelegate, SCStreamDelegat
         frameWindow = nil
         keystrokeOverlay?.stop()
         keystrokeOverlay = nil
+        Toast.hideWarning()
         clickOverlay?.stop()
         clickOverlay = nil
     }
