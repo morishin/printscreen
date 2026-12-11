@@ -23,11 +23,12 @@ final class AppController {
         HotkeyManager.shared.escapeHandler = { [weak self] in self?.cancelRecording() }
         HotkeyManager.shared.start()
         if ensureScreenCapturePermission() {
-            ScreenCapturePermissionGuide.shared.finishSetupIfNeeded()
-        }
-        // キー表示がオンなのに許可がないと、録画中に何も出ない。起動時に許可を促す
-        if AppSettings.shared.showKeystrokes && !KeystrokeMonitor.isTrusted {
-            KeystrokeMonitor.requestAccessibilityPermission()
+            // キー表示がオンなのに入力監視がないと、録画中に何も出ない。案内で許可を促す
+            if PermissionGuide.shared.needsInputMonitoring {
+                PermissionGuide.shared.show()
+            } else {
+                PermissionGuide.shared.finishSetupIfNeeded()
+            }
         }
     }
 
@@ -188,7 +189,7 @@ final class AppController {
 
     private func ensureScreenCapturePermission() -> Bool {
         if CGPreflightScreenCaptureAccess() { return true }
-        ScreenCapturePermissionGuide.shared.show()
+        PermissionGuide.shared.show()
         return false
     }
 

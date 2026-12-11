@@ -40,9 +40,10 @@ final class ScreenRecorder: NSObject, SCRecordingOutputDelegate, SCStreamDelegat
                 keystrokeOverlay = overlay
                 KeystrokeMonitor.warnIfSecureInputEnabled()
             } else {
-                recorderLog.error("Accessibility is not trusted; keystroke overlay disabled")
-                Toast.show(String(localized: "Showing keys requires Accessibility permission."), isWarning: true, duration: 6)
-                KeystrokeMonitor.requestAccessibilityPermission()
+                recorderLog.error("Input Monitoring is not granted; keystroke overlay disabled")
+                Toast.show(String(localized: "Showing keys requires Input Monitoring permission."), isWarning: true, duration: 6)
+                // 見送ったあとは案内を出さず、トーストだけにする
+                if PermissionGuide.shared.needsInputMonitoring { PermissionGuide.shared.show() }
             }
         }
 

@@ -48,7 +48,7 @@ Download the latest `.zip` from [GitHub Releases](https://github.com/morishin/pr
 PrintScreen may ask for:
 
 - **Screen Recording** — to capture screenshots and videos
-- **Accessibility** — only to show pressed keys in recordings
+- **Input Monitoring** — only to show pressed keys in recordings
 
 ## Usage
 

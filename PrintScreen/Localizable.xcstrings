@@ -47,6 +47,52 @@
         }
       }
     },
+    "%@ is using Secure Input. Close its password field or quit it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verwendet die sichere Eingabe. Schließe das Passwortfeld oder beende die App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está usando la entrada segura. Cierra su campo de contraseña o sal de la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ utilise la saisie sécurisée. Fermez son champ de mot de passe ou quittez l'app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がセキュアインプットを有効にしています。パスワードなどの入力を終えるか、そのアプリを終了してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 앱이 보안 입력을 사용 중입니다. 암호 입력란을 닫거나 앱을 종료하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在使用安全输入。请关闭其密码输入框或退出该 App。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在使用安全輸入。請關閉其密碼輸入欄或結束該 App。"
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -184,6 +230,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "錄製結束後"
+          }
+        }
+      }
+    },
+    "Allow Input Monitoring": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力監視を許可してください"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabeüberwachung erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir la monitorización de entrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser la surveillance de l'entrée"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력 모니터링을 허용하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请允许输入监控"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請允許輸入監控"
           }
         }
       }
@@ -2310,6 +2402,52 @@
         }
       }
     },
+    "Input Monitoring Is Allowed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力監視が許可されました"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabeüberwachung ist erlaubt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La monitorización de entrada está permitida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La surveillance de l'entrée est autorisée"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력 모니터링이 허용되었습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许输入监控"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許輸入監控"
+          }
+        }
+      }
+    },
     "Launch at Login": {
       "localizations": {
         "de": {
@@ -2494,6 +2632,52 @@
         }
       }
     },
+    "Lock the screen and unlock it, or log out and back in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperre den Bildschirm und entsperre ihn wieder, oder melde dich ab und wieder an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquea y desbloquea la pantalla, o cierra sesión y vuelve a iniciarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillez puis déverrouillez l'écran, ou fermez et rouvrez la session."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面をロックして解除するか、ログアウトして入り直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면을 잠갔다가 해제하거나, 로그아웃한 뒤 다시 로그인하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请锁定屏幕后再解锁，或注销后重新登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請鎖定螢幕後再解鎖，或登出後重新登入。"
+          }
+        }
+      }
+    },
     "Medium": {
       "localizations": {
         "de": {
@@ -2582,6 +2766,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "馬賽克"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
           }
         }
       }
@@ -2724,52 +2954,6 @@
         }
       }
     },
-    "Open Screen & System Audio Recording in System Settings.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne „Bildschirm- & Systemaudioaufnahme“ in den Systemeinstellungen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre «Grabación de pantalla y audio del sistema» en Ajustes del Sistema."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez « Enregistrement de l’écran et de l’audio système » dans Réglages Système."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システム設定の「画面収録とシステムオーディオ録音」を開きます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시스템 설정에서 ‘화면 및 시스템 오디오 기록’을 여세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在系统设置中打开“录屏与系统录音”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在系統設定中打開「螢幕與系統錄音」。"
-          }
-        }
-      }
-    },
     "Open System Settings": {
       "localizations": {
         "de": {
@@ -2858,6 +3042,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Finder 中打開"
+          }
+        }
+      }
+    },
+    "Optional": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選用"
           }
         }
       }
@@ -3184,6 +3414,52 @@
         }
       }
     },
+    "Pressed keys can't be shown because Secure Input is on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gedrückten Tasten können nicht angezeigt werden, weil „Sichere Eingabe“ aktiv ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden mostrar las teclas porque la entrada segura está activada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'afficher les touches : la saisie sécurisée est activée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュアインプットが有効なため、押したキーを表示できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 입력이 켜져 있어 누른 키를 표시할 수 없습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全输入已开启，无法显示按下的按键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全輸入已開啟，無法顯示按下的按鍵"
+          }
+        }
+      }
+    },
     "Pressing these shortcuts also runs the macOS screenshot. Turn off the macOS shortcuts in System Settings › Keyboard › Keyboard Shortcuts › Screenshots.": {
       "localizations": {
         "de": {
@@ -3279,6 +3555,52 @@
     "PrintScreen": {
       "shouldTranslate": false
     },
+    "PrintScreen Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrintScreen-Einstellungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de PrintScreen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de PrintScreen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrintScreen 設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrintScreen 설정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrintScreen 设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrintScreen 設定"
+          }
+        }
+      }
+    },
     "PrintScreen needs this permission to take screenshots and record the screen.": {
       "localizations": {
         "de": {
@@ -3325,48 +3647,48 @@
         }
       }
     },
-    "PrintScreen Settings": {
+    "PrintScreen uses this permission only to show pressed keys in recordings.": {
       "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "押したキーを録画に表示するためだけに、この許可を使います。"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PrintScreen-Einstellungen"
+            "value": "PrintScreen verwendet diese Berechtigung nur, um gedrückte Tasten in Aufnahmen anzuzeigen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajustes de PrintScreen"
+            "value": "PrintScreen usa este permiso solo para mostrar las teclas pulsadas en las grabaciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglages de PrintScreen"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PrintScreen 設定"
+            "value": "PrintScreen n'utilise cette autorisation que pour afficher les touches pressées dans les enregistrements."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "PrintScreen 설정"
+            "value": "누른 키를 녹화에 표시하는 데에만 이 권한을 사용합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "PrintScreen 设置"
+            "value": "仅用于在录制中显示按下的按键。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "PrintScreen 設定"
+            "value": "僅用於在錄影中顯示按下的按鍵。"
           }
         }
       }
@@ -3873,6 +4195,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "取代 macOS 截圖快速鍵"
+          }
+        }
+      }
+    },
+    "Required": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必須"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erforderlich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatorio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatoire"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필수"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必需"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要"
           }
         }
       }
@@ -5027,48 +5395,94 @@
         }
       }
     },
-    "Showing keys requires Accessibility permission.": {
+    "Showing keys requires Input Monitoring permission.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Anzeigen der Tasten ist die Berechtigung „Bedienungshilfen“ erforderlich."
+            "value": "Zum Anzeigen der Tasten ist die Berechtigung „Eingabeüberwachung“ erforderlich."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para mostrar las teclas se necesita el permiso de Accesibilidad."
+            "value": "Para mostrar las teclas se necesita el permiso de Monitorización de entrada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'affichage des touches nécessite l'autorisation Accessibilité."
+            "value": "L'affichage des touches nécessite l'autorisation Surveillance de l'entrée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーを表示するには「アクセシビリティ」の許可が必要です。"
+            "value": "キーを表示するには「入力監視」の許可が必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키를 표시하려면 손쉬운 사용 권한이 필요합니다."
+            "value": "키를 표시하려면 입력 모니터링 권한이 필요합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示按键需要“辅助功能”权限。"
+            "value": "显示按键需要“输入监控”权限。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "顯示按鍵需要「輔助使用」權限。"
+            "value": "顯示按鍵需要「輸入監控」權限。"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뛰기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過"
           }
         }
       }
@@ -5345,6 +5759,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟動與顯示"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ %1$lld / %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %1$lld von %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %1$lld de %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %1$lld sur %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld단계"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
           }
         }
       }
@@ -5667,52 +6127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "工具"
-          }
-        }
-      }
-    },
-    "Turn on PrintScreen. If it isn’t in the list, add it with the + button, or drag the icon below into the list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiviere PrintScreen. Fehlt es in der Liste, füge es mit der Taste + hinzu oder ziehe das Symbol unten in die Liste."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa PrintScreen. Si no aparece en la lista, añádelo con el botón + o arrastra el icono de abajo a la lista."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez PrintScreen. S’il n’est pas dans la liste, ajoutez-le avec le bouton + ou faites glisser l’icône ci-dessous dans la liste."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PrintScreen のスイッチをオンにします。一覧にない場合は、+ ボタンで追加するか、下のアイコンを一覧にドラッグしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PrintScreen을 켜세요. 목록에 없으면 + 버튼으로 추가하거나 아래 아이콘을 목록으로 드래그하세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开 PrintScreen 的开关。如果列表中没有它，请用 + 按钮添加，或将下方图标拖到列表中。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟 PrintScreen 的開關。如果列表中沒有，請用 + 按鈕加入，或將下方圖像拖到列表中。"
           }
         }
       }
@@ -6367,140 +6781,186 @@
     "morishin": {
       "shouldTranslate": false
     },
-    "Pressed keys can't be shown because Secure Input is on": {
+    "PrintScreen Setup": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セキュアインプットが有効なため、押したキーを表示できません"
+            "value": "PrintScreen のセットアップ"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die gedrückten Tasten können nicht angezeigt werden, weil „Sichere Eingabe“ aktiv ist"
+            "value": "PrintScreen einrichten"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pueden mostrar las teclas porque la entrada segura está activada"
+            "value": "Configurar PrintScreen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'afficher les touches : la saisie sécurisée est activée"
+            "value": "Configuration de PrintScreen"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보안 입력이 켜져 있어 누른 키를 표시할 수 없습니다"
+            "value": "PrintScreen 설정"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安全输入已开启，无法显示按下的按键"
+            "value": "设置 PrintScreen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "安全輸入已開啟，無法顯示按下的按鍵"
+            "value": "設定 PrintScreen"
           }
         }
       }
     },
-    "%@ is using Secure Input. Close its password field or quit it.": {
+    "Turn on PrintScreen in System Settings.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ がセキュアインプットを有効にしています。パスワードなどの入力を終えるか、そのアプリを終了してください。"
+            "value": "システム設定で PrintScreen をオンにします。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ verwendet die sichere Eingabe. Schließe das Passwortfeld oder beende die App."
+            "value": "Aktiviere PrintScreen in den Systemeinstellungen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está usando la entrada segura. Cierra su campo de contraseña o sal de la app."
+            "value": "Activa PrintScreen en Ajustes del Sistema."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ utilise la saisie sécurisée. Fermez son champ de mot de passe ou quittez l'app."
+            "value": "Activez PrintScreen dans Réglages Système."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 앱이 보안 입력을 사용 중입니다. 암호 입력란을 닫거나 앱을 종료하세요."
+            "value": "시스템 설정에서 PrintScreen을 켭니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 正在使用安全输入。请关闭其密码输入框或退出该 App。"
+            "value": "在“系统设置”中打开 PrintScreen。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 正在使用安全輸入。請關閉其密碼輸入欄或結束該 App。"
+            "value": "在「系統設定」中打開 PrintScreen。"
           }
         }
       }
     },
-    "Lock the screen and unlock it, or log out and back in.": {
+    "Not in the list? Drag this icon into it.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "画面をロックして解除するか、ログアウトして入り直してください。"
+            "value": "一覧にない場合は、このアイコンを一覧にドラッグしてください。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sperre den Bildschirm und entsperre ihn wieder, oder melde dich ab und wieder an."
+            "value": "Nicht in der Liste? Ziehe dieses Symbol in die Liste."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloquea y desbloquea la pantalla, o cierra sesión y vuelve a iniciarla."
+            "value": "¿No aparece? Arrastra este icono a la lista."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verrouillez puis déverrouillez l'écran, ou fermez et rouvrez la session."
+            "value": "Absent de la liste ? Faites glisser cette icône dedans."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "화면을 잠갔다가 해제하거나, 로그아웃한 뒤 다시 로그인하세요."
+            "value": "목록에 없으면 이 아이콘을 목록으로 드래그하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请锁定屏幕后再解锁，或注销后重新登录。"
+            "value": "不在列表中？请将此图标拖入列表。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請鎖定螢幕後再解鎖，或登出後重新登入。"
+            "value": "不在列表中？請將此圖示拖入列表。"
+          }
+        }
+      }
+    },
+    "Skipping turns off Show Pressed Keys.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップすると「押したキーを表示する」がオフになります。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Überspringen wird „Gedrückte Tasten anzeigen“ ausgeschaltet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al omitirlo se desactiva «Mostrar teclas pulsadas»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous l'ignorez, « Afficher les touches pressées » sera désactivé."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뛰면 ‘누른 키 표시’가 꺼집니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过会关闭“显示按下的键”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過會關閉「顯示按下的按鍵」。"
           }
         }
       }

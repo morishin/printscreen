@@ -1,19 +1,12 @@
 import AppKit
-import ApplicationServices
 import Carbon.HIToolbox
+import IOKit.hid
 import Observation
 import SwiftUI
 
 enum KeystrokeMonitor {
-    /// ほかのアプリでのキー入力を受け取るには、アクセシビリティの許可が要る。
-    static var isTrusted: Bool { AXIsProcessTrusted() }
-
-    static func requestAccessibilityPermission() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        if !AXIsProcessTrustedWithOptions(options) {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-        }
-    }
+    /// ほかのアプリでのキー入力を受け取るには、入力監視の許可が要る。
+    static var isTrusted: Bool { IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted }
 
     /// セキュアインプットが有効だと、ほかのアプリのキーは届かない。使っているアプリ（分かれば）を返す。
     static func secureInputStatus() -> (enabled: Bool, holder: NSRunningApplication?) {
@@ -98,7 +91,8 @@ final class KeystrokeModel {
 final class KeystrokeOverlay {
     private let panel: NSPanel
     private let model = KeystrokeModel()
-    private var monitors: [Any] = []
+    private var tap: CFMachPort?
+    private var tapSource: CFRunLoopSource?
 
     var windowNumber: Int { panel.windowNumber }
 
@@ -120,24 +114,48 @@ final class KeystrokeOverlay {
 
     func start() {
         panel.orderFrontRegardless()
-        let handler: (NSEvent) -> Void = { [weak self] event in
-            let (text, isCombo) = KeystrokeMonitor.describe(event)
-            self?.model.push(text: text, isCombo: isCombo)
-        }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: handler) {
-            monitors.append(global)
-        }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { event in
-            handler(event)
-            return event
-        }) {
-            monitors.append(local)
+        // NSEvent のグローバルモニターはアクセシビリティの許可を要るので、入力監視で動く CGEventTap を使う。
+        // 自分のアプリへの入力も、この tap に届く。
+        let mask: CGEventMask = 1 << CGEventType.keyDown.rawValue
+        guard let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: mask,
+            callback: { _, type, event, refcon in
+                guard let refcon else { return Unmanaged.passUnretained(event) }
+                let overlay = Unmanaged<KeystrokeOverlay>.fromOpaque(refcon).takeUnretainedValue()
+                overlay.handle(type: type, event: event)
+                return Unmanaged.passUnretained(event)
+            },
+            userInfo: Unmanaged.passUnretained(self).toOpaque()
+        ) else { return }
+        self.tap = tap
+        let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
+        tapSource = source
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+    }
+
+    private func handle(type: CGEventType, event: CGEvent) {
+        switch type {
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            // 処理が遅れると macOS が tap を止めるので、動かし直す
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        case .keyDown:
+            guard let nsEvent = NSEvent(cgEvent: event) else { return }
+            let (text, isCombo) = KeystrokeMonitor.describe(nsEvent)
+            model.push(text: text, isCombo: isCombo)
+        default:
+            break
         }
     }
 
     func stop() {
-        monitors.forEach(NSEvent.removeMonitor)
-        monitors.removeAll()
+        if let tap {
+            CGEvent.tapEnable(tap: tap, enable: false)
+            CFMachPortInvalidate(tap)
+        }
+        if let tapSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), tapSource, .commonModes) }
+        tap = nil
+        tapSource = nil
         panel.orderOut(nil)
     }
 }

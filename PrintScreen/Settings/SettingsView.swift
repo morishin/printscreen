@@ -37,7 +37,7 @@ private struct ScreenCapturePermissionBanner: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button("Show Instructions") { ScreenCapturePermissionGuide.shared.show() }
+                        Button("Show Instructions") { PermissionGuide.shared.show() }
                         .controlSize(.small)
                     }
                     Spacer(minLength: 0)
@@ -180,7 +180,7 @@ private struct ImageSettingsView: View {
 private struct VideoSettingsView: View {
     @Bindable private var settings = AppSettings.shared
     @State private var ffmpegAvailable = FFmpeg.executableURL != nil
-    @State private var accessibilityTrusted = KeystrokeMonitor.isTrusted
+    @State private var inputMonitoringGranted = KeystrokeMonitor.isTrusted
 
     /// ffmpeg が無いときは WebM を選べないようにし、表示は実際に使う形式（MP4）にする。
     private var videoFormatBinding: Binding<VideoFormat> {
@@ -233,19 +233,19 @@ private struct VideoSettingsView: View {
                 Toggle("Show Pressed Keys", isOn: $settings.showKeystrokes)
                     .onChange(of: settings.showKeystrokes) { _, on in
                         if on && !KeystrokeMonitor.isTrusted {
-                            KeystrokeMonitor.requestAccessibilityPermission()
+                            PermissionGuide.shared.showInputMonitoring()
                         }
                     }
-                if settings.showKeystrokes && !accessibilityTrusted {
+                if settings.showKeystrokes && !inputMonitoringGranted {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Showing keys requires Accessibility permission.")
+                        Text("Showing keys requires Input Monitoring permission.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         HStack {
                             Button("Open System Settings") {
-                                KeystrokeMonitor.requestAccessibilityPermission()
+                                PermissionGuide.shared.showInputMonitoring()
                             }
-                            Button("Check Again") { accessibilityTrusted = KeystrokeMonitor.isTrusted }
+                            Button("Check Again") { inputMonitoringGranted = KeystrokeMonitor.isTrusted }
                         }
                         .controlSize(.small)
                     }
@@ -255,7 +255,7 @@ private struct VideoSettingsView: View {
         .formStyle(.grouped)
         .onAppear {
             ffmpegAvailable = FFmpeg.executableURL != nil
-            accessibilityTrusted = KeystrokeMonitor.isTrusted
+            inputMonitoringGranted = KeystrokeMonitor.isTrusted
         }
     }
 }
